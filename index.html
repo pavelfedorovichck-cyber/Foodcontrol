@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ФОКУС ЕДЫ</title>
+<style>
+  :root {
+    --bg: #0F1412;
+    --surface: #171F1C;
+    --surface-2: #1F2A26;
+    --surface-3: #273530;
+    --text: #F2F5F3;
+    --muted: #98A6A0;
+    --green: #22C55E;
+    --green-dark: #15803D;
+    --green-soft: rgba(34, 197, 94, 0.14);
+    --amber: #F59E0B;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --red: #EF4444;
+    --red-soft: rgba(239, 68, 68, 0.15);
+    --border: #2B3A34;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { background: #090C0B; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  body { display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; padding-bottom: 92px; position: relative; }
+  
+  /* Верхняя панель */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
+  .brand { font-size: 16px; font-weight: 800; letter-spacing: 0.8px; color: var(--text); }
+  .brand span { color: var(--green); }
+  .top-actions { display: flex; gap: 8px; }
+  .chip-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 38px; }
+
+  .container { padding: 14px 14px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .muted { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  /* Крупные метрики */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kpi-box { background: var(--surface-2); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .kpi-val { font-size: 20px; font-weight: 800; color: var(--green); line-height: 1.15; }
+  .kpi-val.warn { color: var(--amber); }
+  .kpi-val.bad { color: var(--red); }
+  .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* Кнопки и инпуты под палец (min 44px) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; text-align: center; }
+  .btn-full { width: 100%; }
+  .btn-green { background: var(--green); color: #062111; }
+  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-red { background: var(--red); color: #FFF; }
+  .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+
+  input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px; margin-top: 6px; }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); }
+
+  /* Карточки приёмов пищи */
+  .meal-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 10px; }
+  .meal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .meal-title { font-size: 16px; font-weight: 700; }
+  .pill-st { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--surface-3); color: var(--muted); }
+  .pill-st.ok { background: var(--green-soft); color: var(--green); }
+  .pill-st.bad { background: var(--red-soft); color: var(--red); }
+  .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .reason-panel { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .r-chip { min-height: 38px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; text-align: left; cursor: pointer; line-height: 1.25; }
+  .r-chip.active { background: var(--red-soft); border-color: var(--red); color: #FCA5A5; font-weight: 700; }
+
+  /* Недельный график */
+  .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; margin-top: 10px; padding-top: 12px; }
+  .w-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+  .w-track { width: 100%; height: 64px; background: var(--surface-2); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+  .w-fill { width: 100%; background: var(--green); border-radius: 8px; transition: 0.3s; }
+  .w-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* Настоящий календарь */
+  .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+  .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+  .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 13px; font-weight: 700; background: var(--surface-2); color: var(--muted); cursor: pointer; border: 1.5px solid transparent; }
+  .cal-cell.today { border-color: var(--text); }
+  .cal-cell.green { background: var(--green-dark); color: #ECFDF5; }
+  .cal-cell.amber { background: #B45309; color: #FFFBEB; }
+  .cal-cell.red { background: #B91C1C; color: #FEF2F2; }
+
+  /* Финансы и прогресс */
+  .fin-box { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-top: 8px; }
+  .fin-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13.5px; border-bottom: 1px solid var(--border); }
+  .fin-row:last-child { border-bottom: none; }
+  .notice-box { background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.35); color: #FCD34D; padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.4; margin-top: 8px; }
+  .prog-track { height: 10px; background: var(--surface-3); border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .prog-bar { height: 100%; background: var(--green); border-radius: 6px; }
+
+  /* Вкладки внутри разделов */
+  .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+  .seg-btn { min-height: 36px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .seg-btn.active { background: var(--green); color: #062111; }
+
+  .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .item-row:last-child { border-bottom: none; }
+  .strike { text-decoration: line-through; opacity: 0.45; }
+
+  /* Нижнее меню */
+  .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px 14px; z-index: 40; }
+  .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+  .nav-btn.active { color: var(--green); }
+  .nav-ico { font-size: 18px; }
+
+  /* Модальное окно */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+  .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; width: 100%; max-width: 410px; max-height: 88vh; overflow-y: auto; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">ФОКУС <span>ЕДЫ</span></div>
+    <div class="top-actions">
+      <button class="chip-btn" onclick="openBackupModal()">💾 Данные</button>
+      <button class="chip-btn" onclick="openSettingsModal()">⚙ Настройки</button>
+    </div>
+  </div>
+
+  <!-- 1. МОЙ ПРОГРЕСС -->
+  <div id="tab-progress" class="container">
+    <!-- Верхняя сводка -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title" id="headerDate">Сегодня</span>
+        <span class="small" id="headerStreak">Серия: 0 дн.</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiChecked">0 / 0</div>
+          <div class="kpi-lbl">Отмечено сегодня</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiPlanPct">0%</div>
+          <div class="kpi-lbl">По плану (всего)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiWeekPct">0%</div>
+          <div class="kpi-lbl">За 7 дней</div>
+        </div>
+      </div>
+      <div class="week-bars" id="weekChart"></div>
+    </div>
+
+    <!-- Карточки приёмов пищи -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Приёмы пищи</span>
+      </div>
+      <div id="todayMealsContainer"></div>
+    </div>
+
+    <!-- Настоящий календарь -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Календарь</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-dark btn-sm" onclick="changeMonth(-1)">←</button>
+          <span style="font-size:13px; font-weight:700; min-width:110px; text-align:center;" id="calTitle"></span>
+          <button class="btn btn-dark btn-sm" onclick="changeMonth(1)">→</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="small" style="margin-top:10px;">🟢 Всё по плану · 🟡 Частично · 🔴 Были отклонения · ⬜ Нет отметок</div>
+      <div id="reasonsSummary" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:13px;"></div>
+    </div>
+
+    <!-- Финансы (честная математика) -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Финансы (текущий месяц)</span>
+        <button class="btn btn-dark btn-sm" onclick="openExpenseModal()">+ Расход</button>
+      </div>
+      <div id="financeContent"></div>
+    </div>
+  </div>
+
+  <!-- 2. ПИТАНИЕ И РЕЦЕПТЫ -->
+  <div id="tab-food" class="container hidden">
+    <!-- Готовые порции -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Готовые порции</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="prepTitleInp" placeholder="Название блюда" style="margin:0; flex:1;">
+        <input type="number" id="prepQtyInp" value="4" min="1" max="30" style="margin:0; width:68px;">
+        <button class="btn btn-green btn-sm" style="min-height:44px;" onclick="addPreparedBatch()">+</button>
+      </div>
+      <div id="preparedContainer" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Конструктор меню -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Конструктор меню</span>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-sm" id="btnDays3" onclick="setMenuDays(3)">3 дня</button>
+          <button class="btn btn-sm" id="btnDays4" onclick="setMenuDays(4)">4 дня</button>
+        </div>
+      </div>
+      <div id="menuMealToggles" style="display:flex; gap:6px; margin-bottom:8px;"></div>
+      <div id="menuDaysGrid"></div>
+      <button class="btn btn-green btn-full" style="margin-top:12px;" onclick="pushMenuToShop()">Добавить ингредиенты меню в покупки</button>
+    </div>
+
+    <!-- Рецепты по 3 категориям -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Рецепты</span>
+        <button class="btn btn-green btn-sm" onclick="openRecipeEditor()">+ Добавить свой рецепт</button>
+      </div>
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="rcat-Завтрак" onclick="setRecipeCat('Завтрак')">Завтраки</button>
+        <button class="seg-btn" id="rcat-Обед" onclick="setRecipeCat('Обед')">Обеды</button>
+        <button class="seg-btn" id="rcat-Ужин" onclick="setRecipeCat('Ужин')">Ужины</button>
+      </div>
+      <div id="recipesListContainer"></div>
+    </div>
+  </div>
+
+  <!-- 3. ПОКУПКИ -->
+  <div id="tab-shop" class="container hidden">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Список покупок</span>
+        <button class="btn btn-dark btn-sm" onclick="clearPurchased()">Очистить купленное</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="shopManualInp" placeholder="Добавить продукт..." style="margin:0; flex:1;">
+        <button class="btn btn-green btn-sm" style="min-height:44px; width:48px;" onclick="addShopManualItem()">+</button>
+      </div>
+      <div id="shopItemsContainer" style="margin-top:8px;"></div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Записать сумму чека за продукты домой</div>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="shopReceiptInp" placeholder="Сумма чека в ₽" style="margin:0; flex:1;">
+          <button class="btn btn-green btn-sm" style="min-height:44px;" onclick="recordHomeReceipt()">Записать чек</button>
+        </div>
+        <div class="small" style="margin-top:5px;">Чек сохранится в категорию «Продукты домой» один раз без дублирования.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. SOS-ЗАПАС -->
+  <div id="tab-sos" class="container hidden">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">SOS-запас дома</span>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">Нажми «Закончился» — продукт уйдёт в «Покупки». Отметишь купленным — вернётся сюда.</div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="sosAddInp" placeholder="Добавить продукт..." style="margin:0; flex:1;">
+        <button class="btn btn-green btn-sm" style="min-height:44px;" onclick="addNewSos()">Добавить</button>
+      </div>
+      <div id="sosItemsContainer" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Нижняя панель навигации -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-progress" onclick="switchTab('progress')">
+      <span class="nav-ico">📊</span><span>ПРОГРЕСС</span>
+    </button>
+    <button class="nav-btn" id="nav-food" onclick="switchTab('food')">
+      <span class="nav-ico">🍲</span><span>ПИТАНИЕ</span>
+    </button>
+    <button class="nav-btn" id="nav-shop" onclick="switchTab('shop')">
+      <span class="nav-ico">🛒</span><span>ПОКУПКИ (<b id="navShopBadge">0</b>)</span>
+    </button>
+    <button class="nav-btn" id="nav-sos" onclick="switchTab('sos')">
+      <span class="nav-ico">🧊</span><span>SOS-ЗАПАС</span>
+    </button>
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card" id="modalContent"></div>
+</div>
+
+<script>
+const REASONS_LIST = [
+  "Не было готовой еды",
+  "Не успел приготовить",
+  "Не закупился продуктами",
+  "Изменились планы",
+  "Захотелось доставки",
+  "Захотелось готовой еды",
+  "Другая причина"
+];
+
+const INITIAL_RECIPES = [
+  // ЗАВТРАКИ
+  { id: 1, cat: "Завтрак", name: "Овсянка с яйцом и сыром", time: "10 мин", steps: "Свари овсянку на воде или молоке. Подавай с отварным яйцом и тёртым сыром.", ings: [{ name: "Овсяные хлопья", qty: 70, unit: "г" }, { name: "Яйцо куриное", qty: 2, unit: "шт" }, { name: "Сыр твёрдый", qty: 30, unit: "г" }] },
+  { id: 2, cat: "Завтрак", name: "Омлет с помидорами и зеленью", time: "10 мин", steps: "Взбей яйца с молоком, вылей на сковороду с нарезанными помидорами, готовь под крышкой 7 минут.", ings: [{ name: "Яйцо куриное", qty: 3, unit: "шт" }, { name: "Молоко", qty: 50, unit: "мл" }, { name: "Помидор", qty: 100, unit: "г" }] },
+  { id: 3, cat: "Завтрак", name: "Творог с бананом и орехами", time: "5 мин", steps: "Разомни творог, добавь нарезанный банан и горсть орехов.", ings: [{ name: "Творог 5%", qty: 180, unit: "г" }, { name: "Банан", qty: 1, unit: "шт" }, { name: "Грецкий орех", qty: 20, unit: "г" }] },
+  // ОБЕДЫ
+  { id: 4, cat: "Обед", name: "Гречка с куриным филе и овощами", time: "20 мин", steps: "Отвари гречку. Куриное филе нарежь кубиками и обжарь с морковью и луком 15 минут.", ings: [{ name: "Гречка", qty: 80, unit: "г" }, { name: "Куриное филе", qty: 160, unit: "г" }, { name: "Морковь", qty: 50, unit: "г" }, { name: "Лук репчатый", qty: 0.5, unit: "шт" }] },
+  { id: 5, cat: "Обед", name: "Куриный суп с лапшой и картофелем", time: "30 мин", steps: "Свари бульон из курицы, добавь нарезанный картофель, морковь и за 5 минут до конца — вермишель.", ings: [{ name: "Курица (голень/филе)", qty: 150, unit: "г" }, { name: "Картофель", qty: 150, unit: "г" }, { name: "Вермишель", qty: 40, unit: "г" }, { name: "Морковь", qty: 40, unit: "г" }] },
+  { id: 6, cat: "Обед", name: "Булгур с индейкой", time: "25 мин", steps: "Обжарь кусочки индейки на сковороде, всыпь булгур, залей водой 1:2 и туши под крышкой 18 минут.", ings: [{ name: "Булгур", qty: 80, unit: "г" }, { name: "Филе индейки", qty: 160, unit: "г" }, { name: "Масло растительное", qty: 10, unit: "мл" }] },
+  // УЖИНЫ
+  { id: 7, cat: "Ужин", name: "Рис с рыбой и стручковой фасолью", time: "20 мин", steps: "Отвари рис. Филе минтая или трески запеки или потуши со стручковой фасолью 15 минут.", ings: [{ name: "Рис", qty: 80, unit: "г" }, { name: "Филе белой рыбы", qty: 170, unit: "г" }, { name: "Фасоль стручковая", qty: 120, unit: "г" }] },
+  { id: 8, cat: "Ужин", name: "Макароны с домашним фаршем", time: "20 мин", steps: "Отвари макароны. Обжарь фарш с луком и томатной пастой 12 минут, соедини.", ings: [{ name: "Макароны", qty: 90, unit: "г" }, { name: "Фарш мясной", qty: 150, unit: "г" }, { name: "Томатная паста", qty: 20, unit: "г" }] },
+  { id: 9, cat: "Ужин", name: "Запечённый картофель с курицей", time: "35 мин", steps: "Нарежь картофель и курицу, посоли, сбрызни маслом и запекай при 190°C 30 минут.", ings: [{ name: "Картофель", qty: 200, unit: "г" }, { name: "Куриное филе", qty: 160, unit: "г" }, { name: "Сметана", qty: 30, unit: "г" }] }
+];
+
+const INITIAL_SOS = ["Пельмени", "Замороженные котлеты", "Сырники замороженные", "Овощные смеси", "Консервы (тунец / фасоль)", "Быстрые каши"];
+
+// Загрузка и безопасная миграция из старого формата (fokus_edy_pro_v1 / fokus_edy_v1)
+function loadAndMigrate() {
+  const v2Raw = localStorage.getItem("fokus_edy_v2");
+  if (v2Raw) {
+    try { return JSON.parse(v2Raw); } catch(e) {}
+  }
+
+  let base = {
+    configured: false,
+    oldOutPeriod: "month",
+    oldOutAmount: 0,
+    trackedMeals: ["Обед"],
+    goalTitle: "",
+    goalTarget: 0,
+    reasons: [...REASONS_LIST],
+    logs: {},
+    expenses: [],
+    prepared: [],
+    menuDays: 3,
+    menuSlots: {},
+    recipes: [...INITIAL_RECIPES],
+    shopItems: [],
+    sosItems: INITIAL_SOS.map((n, idx) => ({ id: idx + 1, name: n, out: false }))
+  };
+
+  // Проверяем данные из прошлой версии
+  const oldRaw = localStorage.getItem("fokus_edy_pro_v1") || localStorage.getItem("fokus_edy_v1");
+  if (oldRaw) {
+    try {
+      const old = JSON.parse(oldRaw);
+      base.configured = !!old.onboarded;
+      base.oldOutPeriod = old.oldPeriod || "month";
+      base.oldOutAmount = +old.oldTotal || 0;
+      if (Array.isArray(old.trackedMeals) && old.trackedMeals.length) base.trackedMeals = old.trackedMeals;
+      base.goalTitle = old.goalName || "";
+      base.goalTarget = +old.goalAmount || 0;
+      if (Array.isArray(old.reasons) && old.reasons.length) base.reasons = old.reasons;
+      if (old.logs) base.logs = old.logs;
+      if (Array.isArray(old.expenses)) {
+        base.expenses = old.expenses.map(e => ({
+          id: e.id || Date.now() + Math.random(),
+          date: e.date || todayStr(),
+          cat: e.cat === "snack" ? "ready" : (e.cat || "home"),
+          amount: +e.amount || 0,
+          note: e.note || ""
+        }));
+      }
+      if (Array.isArray(old.prepared)) base.prepared = old.prepared;
+      if (Array.isArray(old.recipes)) {
+        const customRecs = old.recipes.filter(r => r.id > 200);
+        base.recipes = [...INITIAL_RECIPES, ...customRecs];
+      }
+      if (Array.isArray(old.sos)) {
+        base.sosItems = old.sos.map(s => ({ id: s.id, name: s.name, out: s.status === "out" }));
+      }
+    } catch(e) {}
+  }
+  return base;
+}
+
+let state = loadAndMigrate();
+let viewCal = new Date();
+let activeRecipeCat = "Завтрак";
+let activeTab = "progress";
+
+function saveState() {
+  localStorage.setItem("fokus_edy_v2", JSON.stringify(state));
+  render();
+}
+
+function todayStr(d = new Date()) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function switchTab(t) {
+  activeTab = t;
+  ["progress", "food", "shop", "sos"].forEach(id => {
+    document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
+    document.getElementById("nav-" + id).classList.toggle("active", id === t);
+  });
+  render();
+}
+
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.add("hidden");
+}
+
+// НАСТРОЙКИ И ОНБОРДИНГ
+function openSettingsModal(isFirst = false) {
+  const chk = m => state.trackedMeals.includes(m) ? "checked" : "";
+  openModal(`
+    <h3 style="margin-bottom:8px;">${isFirst ? "Быстрая настройка" : "Настройки"}</h3>
+    <div class="notice-box" style="margin-bottom:12px;">Данные сохраняются в памяти этого браузера и не передаются на сторонние серверы. Для переноса на другое устройство используй кнопку «💾 Данные» вверху.</div>
+
+    <label style="font-size:13px; font-weight:700;">1. Прежние расходы вне дома (кафе, доставка, перекусы):</label>
+    <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:8px; margin-top:4px;">
+      <select id="setPeriod" style="margin:0;">
+        <option value="month" ${state.oldOutPeriod==="month"?"selected":""}>В месяц</option>
+        <option value="day" ${state.oldOutPeriod==="day"?"selected":""}>В день</option>
+      </select>
+      <input type="number" id="setOldAmt" value="${state.oldOutAmount || ""}" placeholder="Сумма в ₽" style="margin:0;">
+    </div>
+
+    <div style="margin-top:12px;">
+      <label style="font-size:13px; font-weight:700;">2. Какие приёмы пищи контролируем:</label>
+      <div style="display:flex; gap:12px; margin-top:8px; font-size:14px;">
+        <label><input type="checkbox" id="mZ" ${chk("Завтрак")} style="width:auto; min-height:auto;"> Завтрак</label>
+        <label><input type="checkbox" id="mO" ${chk("Обед")} style="width:auto; min-height:auto;"> Обед</label>
+        <label><input type="checkbox" id="mU" ${chk("Ужин")} style="width:auto; min-height:auto;"> Ужин</label>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label style="font-size:13px; font-weight:700;">3. Цель (необязательно):</label>
+      <input type="text" id="setGoalTitle" value="${state.goalTitle || ""}" placeholder="Например: Снизить расходы вне дома">
+      <input type="number" id="setGoalTarget" value="${state.goalTarget || ""}" placeholder="Целевая сумма в ₽">
+    </div>
+
+    <button class="btn btn-green btn-full" style="margin-top:14px;" onclick="saveSettings()">Сохранить</button>
+    ${!isFirst ? `<button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="closeModal()">Закрыть</button>` : ""}
+  `);
+}
+
+function saveSettings() {
+  const meals = [];
+  if (document.getElementById("mZ").checked) meals.push("Завтрак");
+  if (document.getElementById("mO").checked) meals.push("Обед");
+  if (document.getElementById("mU").checked) meals.push("Ужин");
+  if (!meals.length) meals.push("Обед");
+
+  state.oldOutPeriod = document.getElementById("setPeriod").value;
+  state.oldOutAmount = +document.getElementById("setOldAmt").value || 0;
+  state.trackedMeals = meals;
+  state.goalTitle = document.getElementById("setGoalTitle").value.trim();
+  state.goalTarget = +document.getElementById("setGoalTarget").value || 0;
+  state.configured = true;
+  closeModal();
+  saveState();
+}
+
+// РЕЗЕРВНОЕ КОПИРОВАНИЕ (JSON)
+function openBackupModal() {
+  openModal(`
+    <h3 style="margin-bottom:8px;">Резервная копия данных</h3>
+    <div class="notice-box" style="margin-bottom:12px;">Все данные хранятся локально на этом устройстве и не синхронизируются автоматически между телефоном и компьютером. Скачай файл резервной копии, чтобы сохранить прогресс.</div>
+    <button class="btn btn-green btn-full" onclick="exportBackup()">Скачать резервную копию (.json)</button>
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+      <label style="font-size:13px; font-weight:700;">Восстановить из файла:</label>
+      <input type="file" accept=".json" onchange="importBackup(event)" style="padding:8px;">
+    </div>
+    <button class="btn btn-dark btn-full" style="margin-top:12px;" onclick="closeModal()">Закрыть</button>
+  `);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fokus-edy-backup-${todayStr()}.json`;
+  a.click();
+}
+
+function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && typeof parsed === "object" && parsed.logs) {
+        state = parsed;
+        closeModal();
+        saveState();
+        alert("Данные успешно восстановлены!");
+      } else alert("Неверный формат файла резервной копии.");
+    } catch(err) { alert("Ошибка чтения файла."); }
+  };
+  reader.readAsText(file);
+}
+
+// ОТМЕТКИ ДНЯ И ПРИЧИНЫ
+function markMeal(meal, status) {
+  const k = todayStr();
+  if (!state.logs[k]) state.logs[k] = {};
+  const prev = state.logs[k][meal] || {};
+  state.logs[k][meal] = {
+    status,
+    reason: status === "out" ? (prev.reason || state.reasons[0]) : null
+  };
+  saveState();
+}
+
+function pickReason(meal, reason) {
+  const k = todayStr();
+  if (state.logs[k]?.[meal]) {
+    state.logs[k][meal].reason = reason;
+    saveState();
+  }
+}
+
+function addOwnReason(meal) {
+  const val = prompt("Укажи свою причину:");
+  if (!val || !val.trim()) return;
+  const clean = val.trim();
+  if (!state.reasons.includes(clean)) state.reasons.push(clean);
+  pickReason(meal, clean);
+}
+
+// КАЛЕНДАРЬ
+function changeMonth(delta) {
+  viewCal = new Date(viewCal.getFullYear(), viewCal.getMonth() + delta, 1);
+  render();
+}
+
+function openDayDetails(k) {
+  const dayLogs = state.logs[k] || {};
+  const dayExps = state.expenses.filter(e => e.date === k);
+  const catNames = { home: "Продукты домой", delivery: "Доставка", cafe: "Кафе и рестораны", ready: "Готовая еда и перекусы" };
+
+  let logsHtml = Object.entries(dayLogs).map(([m, v]) => `
+    <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;">
+      <b>${m}:</b> ${v.status === "plan" ? "✅ По плану" : "❌ Вне плана" + (v.reason ? ` — ${v.reason}` : "")}
+    </div>
+  `).join("");
+  if (!logsHtml) logsHtml = `<div class="muted">Отметок за этот день нет.</div>`;
+
+  let expHtml = dayExps.map(e => `
+    <div style="padding:6px 0; font-size:13px;">• ${catNames[e.cat] || e.cat}${e.note ? ` (${e.note})` : ""}: <b>${e.amount.toLocaleString("ru-RU")} ₽</b></div>
+  `).join("");
+
+  openModal(`
+    <h3 style="margin-bottom:8px;">Дата: ${k}</h3>
+    ${logsHtml}
+    ${expHtml ? `<div style="margin-top:10px;"><b>Расходы:</b>${expHtml}</div>` : ""}
+    <button class="btn btn-green btn-full" style="margin-top:14px;" onclick="closeModal()">Закрыть</button>
+  `);
+}
+
+// ФИНАНСЫ (ЕДИНЫЙ МЕХАНИЗМ БЕЗ ДУБЛЕЙ)
+function openExpenseModal(editId = null) {
+  const exp = editId ? state.expenses.find(x => x.id === editId) : null;
+  openModal(`
+    <h3 style="margin-bottom:8px;">${exp ? "Редактировать расход" : "Добавить расход"}</h3>
+    <label style="font-size:12px; color:var(--muted);">Категория:</label>
+    <select id="expCatInp">
+      <option value="home" ${exp?.cat==="home"?"selected":""}>Продукты домой</option>
+      <option value="delivery" ${exp?.cat==="delivery"?"selected":""}>Доставка</option>
+      <option value="cafe" ${exp?.cat==="cafe"?"selected":""}>Кафе и рестораны</option>
+      <option value="ready" ${exp?.cat==="ready"?"selected":""}>Готовая еда и перекусы</option>
+    </select>
+    <label style="font-size:12px; color:var(--muted); display:block; margin-top:8px;">Сумма (₽):</label>
+    <input type="number" id="expAmtInp" value="${exp ? exp.amount : ""}" placeholder="Например: 1200">
+    <label style="font-size:12px; color:var(--muted); display:block; margin-top:8px;">Дата:</label>
+    <input type="date" id="expDateInp" value="${exp ? exp.date : todayStr()}">
+    <label style="font-size:12px; color:var(--muted); display:block; margin-top:8px;">Комментарий (необязательно):</label>
+    <input type="text" id="expNoteInp" value="${exp ? (exp.note||"") : ""}" placeholder="Например: Закупка в магазине">
+    <button class="btn btn-green btn-full" style="margin-top:14px;" onclick="saveExpense(${editId || "null"})">Сохранить</button>
+    <button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="closeModal()">Отмена</button>
+  `);
+}
+
+function saveExpense(editId) {
+  const cat = document.getElementById("expCatInp").value;
+  const amount = +document.getElementById("expAmtInp").value || 0;
+  const date = document.getElementById("expDateInp").value || todayStr();
+  const note = document.getElementById("expNoteInp").value.trim();
+  if (amount <= 0) return;
+
+  if (editId) {
+    const idx = state.expenses.findIndex(x => x.id === editId);
+    if (idx > -1) state.expenses[idx] = { id: editId, cat, amount, date, note };
+  } else {
+    state.expenses.unshift({ id: Date.now(), cat, amount, date, note });
+  }
+  closeModal();
+  saveState();
+}
+
+function deleteExpense(id) {
+  state.expenses = state.expenses.filter(x => x.id !== id);
+  saveState();
+}
+
+function openExpensesHistory() {
+  const catNames = { home: "Продукты домой", delivery: "Доставка", cafe: "Кафе и рестораны", ready: "Готовая еда и перекусы" };
+  const rows = state.expenses.map(e => `
+    <div class="item-row">
+      <div>
+        <div style="font-size:14px; font-weight:700;">${catNames[e.cat]} — ${e.amount.toLocaleString("ru-RU")} ₽</div>
+        <div class="small">${e.date}${e.note ? " · " + e.note : ""}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-dark btn-sm" onclick="openExpenseModal(${e.id})">✎</button>
+        <button class="btn btn-dark btn-sm" onclick="deleteExpense(${e.id}); openExpensesHistory();">✕</button>
+      </div>
+    </div>
+  `).join("");
+  openModal(`
+    <h3 style="margin-bottom:8px;">История расходов</h3>
+    <div>${rows || '<div class="muted">Записей пока нет.</div>'}</div>
+    <button class="btn btn-green btn-full" style="margin-top:14px;" onclick="closeModal()">Закрыть</button>
+  `);
+}
+
+// ГОТОВЫЕ ПОРЦИИ
+function addPreparedBatch() {
+python3 -c '
+p = __import__("os").path.expanduser("~/Desktop/build_v2.py")
+txt = open(p, encoding="utf-8").read()
+idx = txt.find("function addPreparedBatch()")
+if idx != -1:
+    open(p, "w", encoding="utf-8").write(txt[:idx])
+'
+
+cat << 'EOF' >> ~/Desktop/build_v2.py
+function addPreparedBatch() {
+  const name = document.getElementById("prepTitleInp").value.trim();
+  const total = +document.getElementById("prepQtyInp").value || 1;
+  if (!name) return;
+  state.prepared.unshift({ id: Date.now(), name, total, eaten: 0 });
+  document.getElementById("prepTitleInp").value = "";
+  saveState();
+}
+
+function eatOnePortion(id) {
+  const item = state.prepared.find(x => x.id === id);
+  if (item && item.eaten < item.total) {
+    item.eaten += 1;
+    saveState();
+  }
+}
+
+function deletePrepared(id) {
+  state.prepared = state.prepared.filter(x => x.id !== id);
+  saveState();
+}
+
+function setMenuDays(n) { state.menuDays = n; saveState(); }
+
+function assignMenuSlot(key, val) {
+  if (!val) delete state.menuSlots[key];
+  else state.menuSlots[key] = +val;
+  saveState();
+}
+
+function pushMenuToShop() {
+  const selectedIds = Object.values(state.menuSlots).filter(Boolean);
+  if (!selectedIds.length) { alert("Сначала выбери хотя бы одно блюдо в конструкторе меню."); return; }
+  const agg = {};
+  selectedIds.forEach(rid => {
+    const rec = state.recipes.find(r => r.id === rid);
+    if (rec) {
+      rec.ings.forEach(i => {
+        const k = i.name.trim().toLowerCase() + "|" + i.unit.trim().toLowerCase();
+        if (!agg[k]) agg[k] = { name: i.name.trim(), qty: 0, unit: i.unit.trim() };
+        agg[k].qty += +i.qty || 0;
+      });
+    }
+  });
+  Object.values(agg).forEach(item => addOrMergeShopItem(item.name, item.qty, item.unit));
+  saveState();
+  switchTab("shop");
+}
+
+function setRecipeCat(cat) { activeRecipeCat = cat; render(); }
+
+function openRecipeCard(id) {
+  const r = state.recipes.find(x => x.id === id);
+  if (!r) return;
+  openModal(`
+    <h3 style="margin-bottom:4px;">${r.name}</h3>
+    <div class="small" style="margin-bottom:10px;">${r.cat} · ⏱ ${r.time}</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-2); padding:10px 12px; border-radius:12px; margin-bottom:10px;">
+      <span style="font-size:14px; font-weight:700;">Количество порций:</span>
+      <input type="number" id="scalePortionsInp" value="1" min="1" max="30" style="width:76px; margin:0; text-align:center;" oninput="updateScaledIngs(${r.id})">
+    </div>
+    <div id="scaledIngsBox" style="background:var(--surface-2); padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px;"></div>
+    <div style="font-size:13.5px; line-height:1.45; margin-bottom:14px;"><b>Приготовление:</b> ${r.steps}</div>
+    <button class="btn btn-green btn-full" onclick="sendRecipeToShop(${r.id})">Добавить ингредиенты в покупки</button>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+      <button class="btn btn-dark" onclick="openRecipeEditor(${r.id})">Изменить рецепт</button>
+      <button class="btn btn-red" onclick="deleteRecipeItem(${r.id})">Удалить</button>
+    </div>
+    <button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="closeModal()">Закрыть</button>
+  `);
+  updateScaledIngs(r.id);
+}
+
+function updateScaledIngs(id) {
+  const r = state.recipes.find(x => x.id === id);
+  const mult = Math.max(1, +document.getElementById("scalePortionsInp").value || 1);
+  document.getElementById("scaledIngsBox").innerHTML = r.ings.map(i => `<div style="padding:3px 0;">• ${i.name} — <b>${Math.round(i.qty * mult * 100) / 100} ${i.unit}</b></div>`).join("");
+}
+
+function sendRecipeToShop(id) {
+  const r = state.recipes.find(x => x.id === id);
+  const mult = Math.max(1, +document.getElementById("scalePortionsInp").value || 1);
+  r.ings.forEach(i => addOrMergeShopItem(i.name, i.qty * mult, i.unit));
+  closeModal();
+  saveState();
+  switchTab("shop");
+}
+
+function openRecipeEditor(editId = null) {
+  const r = editId ? state.recipes.find(x => x.id === editId) : null;
+  const ings = r ? r.ings : [{ name: "", qty: "", unit: "г" }];
+  openModal(`
+    <h3 style="margin-bottom:8px;">${r ? "Изменить рецепт" : "Добавить свой рецепт"}</h3>
+    <input type="text" id="edRecName" value="${r ? r.name : ""}" placeholder="Название блюда">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <select id="edRecCat">
+        <option value="Завтрак" ${(r?.cat||activeRecipeCat)==="Завтрак"?"selected":""}>Завтрак</option>
+        <option value="Обед" ${(r?.cat||activeRecipeCat)==="Обед"?"selected":""}>Обед</option>
+        <option value="Ужин" ${(r?.cat||activeRecipeCat)==="Ужин"?"selected":""}>Ужин</option>
+      </select>
+      <input type="text" id="edRecTime" value="${r ? r.time : "20 мин"}" placeholder="Время (напр. 20 мин)">
+    </div>
+    <div style="margin-top:10px; font-size:13px; font-weight:700;">Ингредиенты (на 1 порцию):</div>
+    <div id="edIngRows"></div>
+    <button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="appendIngRow()">+ Добавить ингредиент</button>
+    <textarea id="edRecSteps" placeholder="Способ приготовления..." style="margin-top:10px;">${r ? r.steps : ""}</textarea>
+    <button class="btn btn-green btn-full" style="margin-top:12px;" onclick="saveEditedRecipe(${editId || "null"})">Сохранить рецепт</button>
+    <button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="closeModal()">Отмена</button>
+  `);
+  ings.forEach(i => appendIngRow(i.name, i.qty, i.unit));
+}
+
+function appendIngRow(name = "", qty = "", unit = "г") {
+  const box = document.getElementById("edIngRows");
+  const row = document.createElement("div");
+  row.className = "ing-edit-row";
+  row.style.cssText = "display:grid; grid-template-columns:1.6fr 0.7fr 0.7fr 36px; gap:5px; margin-top:6px;";
+  row.innerHTML = `
+    <input type="text" class="ing-n" value="${name}" placeholder="Продукт" style="margin:0; padding:8px;">
+    <input type="number" step="any" class="ing-q" value="${qty}" placeholder="Кол-во" style="margin:0; padding:8px;">
+    <input type="text" class="ing-u" value="${unit}" placeholder="Ед." style="margin:0; padding:8px;">
+    <button class="btn btn-dark btn-sm" style="min-height:44px; padding:0;" onclick="this.parentElement.remove()">✕</button>
+  `;
+  box.appendChild(row);
+}
+
+function saveEditedRecipe(editId) {
+  const name = document.getElementById("edRecName").value.trim();
+  const cat = document.getElementById("edRecCat").value;
+  const time = document.getElementById("edRecTime").value.trim() || "20 мин";
+  const steps = document.getElementById("edRecSteps").value.trim() || "Приготовить до готовности.";
+  const rows = document.querySelectorAll(".ing-edit-row");
+  const ings = [];
+  rows.forEach(r => {
+    const n = r.querySelector(".ing-n").value.trim();
+    const q = parseFloat(r.querySelector(".ing-q").value) || 0;
+    const u = r.querySelector(".ing-u").value.trim() || "шт";
+    if (n) ings.push({ name: n, qty: q || 1, unit: u });
+  });
+  if (!name || !ings.length) { alert("Укажи название блюда и хотя бы один ингредиент."); return; }
+  if (editId) {
+    const idx = state.recipes.findIndex(x => x.id === editId);
+    if (idx > -1) state.recipes[idx] = { id: editId, name, cat, time, steps, ings };
+  } else {
+    state.recipes.push({ id: Date.now(), name, cat, time, steps, ings });
+  }
+  activeRecipeCat = cat;
+  closeModal();
+  saveState();
+}
+
+function deleteRecipeItem(id) {
+  state.recipes = state.recipes.filter(x => x.id !== id);
+  closeModal();
+  saveState();
+}
+function addOrMergeShopItem(name, qty, unit) {
+  const existing = state.shopItems.find(x => !x.done && !x.sosId && x.name.toLowerCase() === name.toLowerCase() && x.unit.toLowerCase() === unit.toLowerCase());
+  if (existing && existing.qty > 0 && qty > 0) {
+    existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+  } else {
+    state.shopItems.unshift({ id: Date.now() + Math.random(), name, qty: qty || 0, unit: unit || "", done: false, sosId: null });
+  }
+}
+
+function addShopManualItem() {
+  const val = document.getElementById("shopManualInp").value.trim();
+  if (!val) return;
+  state.shopItems.unshift({ id: Date.now(), name: val, qty: 0, unit: "", done: false, sosId: null });
+  document.getElementById("shopManualInp").value = "";
+  saveState();
+}
+
+function toggleShopDone(id) {
+  const item = state.shopItems.find(x => x.id === id);
+  if (!item) return;
+  item.done = !item.done;
+  if (item.sosId) {
+    const sos = state.sosItems.find(s => s.id === item.sosId);
+    if (sos) sos.out = !item.done;
+  }
+  saveState();
+}
+
+function editShopItem(id) {
+  const item = state.shopItems.find(x => x.id === id);
+  if (!item) return;
+  openModal(`
+    <h3 style="margin-bottom:8px;">Изменить позицию</h3>
+    <input type="text" id="shEdName" value="${item.name}" placeholder="Название">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <input type="number" step="any" id="shEdQty" value="${item.qty || ""}" placeholder="Количество">
+      <input type="text" id="shEdUnit" value="${item.unit || ""}" placeholder="Ед. изм. (г, шт)">
+    </div>
+    <button class="btn btn-green btn-full" style="margin-top:12px;" onclick="saveShopEdit(${id})">Сохранить</button>
+    <button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="closeModal()">Отмена</button>
+  `);
+}
+
+function saveShopEdit(id) {
+  const item = state.shopItems.find(x => x.id === id);
+  if (item) {
+    item.name = document.getElementById("shEdName").value.trim() || item.name;
+    item.qty = parseFloat(document.getElementById("shEdQty").value) || 0;
+    item.unit = document.getElementById("shEdUnit").value.trim();
+  }
+  closeModal();
+  saveState();
+}
+
+function deleteShopItem(id) {
+  state.shopItems = state.shopItems.filter(x => x.id !== id);
+  saveState();
+}
+
+function clearPurchased() {
+  state.shopItems = state.shopItems.filter(x => !x.done);
+  saveState();
+}
+
+function recordHomeReceipt() {
+  const amt = +document.getElementById("shopReceiptInp").value || 0;
+  if (amt <= 0) return;
+  state.expenses.unshift({ id: Date.now(), cat: "home", amount: amt, date: todayStr(), note: "Чек из списка покупок" });
+  document.getElementById("shopReceiptInp").value = "";
+  saveState();
+  alert(`Чек на ${amt.toLocaleString("ru-RU")} ₽ записан в «Продукты домой»!`);
+}
+
+function addNewSos() {
+  const val = document.getElementById("sosAddInp").value.trim();
+  if (!val) return;
+  state.sosItems.push({ id: Date.now(), name: val, out: false });
+  document.getElementById("sosAddInp").value = "";
+  saveState();
+}
+
+function markSosOut(id) {
+  const sos = state.sosItems.find(x => x.id === id);
+  if (!sos) return;
+  sos.out = true;
+  state.shopItems.unshift({ id: Date.now() + Math.random(), name: sos.name, qty: 0, unit: "", done: false, sosId: sos.id });
+  saveState();
+}
+
+function editSosName(id) {
+  const sos = state.sosItems.find(x => x.id === id);
+  if (!sos) return;
+  const next = prompt("Новое название продукта:", sos.name);
+  if (next && next.trim()) {
+    sos.name = next.trim();
+    saveState();
+  }
+}
+
+function deleteSosItem(id) {
+  state.sosItems = state.sosItems.filter(x => x.id !== id);
+  state.shopItems = state.shopItems.filter(x => x.sosId !== id);
+  saveState();
+}
+
+function render() {
+  if (!state.configured) { openSettingsModal(true); return; }
+  const now = new Date();
+  const tKey = todayStr(now);
+
+  document.getElementById("headerDate").textContent = now.toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" });
+
+  const todayRec = state.logs[tKey] || {};
+  const checkedToday = state.trackedMeals.filter(m => todayRec[m]?.status).length;
+  document.getElementById("kpiChecked").textContent = `${checkedToday} / ${state.trackedMeals.length}`;
+
+  let allPlan = 0, allOut = 0, weekPlan = 0, weekOut = 0;
+  const sevenAgo = new Date(now); sevenAgo.setDate(now.getDate() - 6); sevenAgo.setHours(0,0,0,0);
+
+  Object.entries(state.logs).forEach(([k, meals]) => {
+    const dObj = new Date(k + "T00:00:00");
+    Object.values(meals).forEach(v => {
+      if (v.status === "plan") {
+        allPlan++;
+        if (dObj >= sevenAgo) weekPlan++;
+      } else if (v.status === "out") {
+        allOut++;
+        if (dObj >= sevenAgo) weekOut++;
+      }
+    });
+  });
+
+  const totAll = allPlan + allOut;
+  const totWeek = weekPlan + weekOut;
+  document.getElementById("kpiPlanPct").textContent = totAll ? Math.round((allPlan / totAll) * 100) + "%" : "0%";
+  document.getElementById("kpiWeekPct").textContent = totWeek ? Math.round((weekPlan / totWeek) * 100) + "%" : "0%";
+
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    const r = state.logs[todayStr(d)];
+    if (!r) { if (i === 0) continue; else break; }
+    const vals = Object.values(r);
+    if (vals.length && vals.every(v => v.status === "plan")) streak++;
+    else if (i > 0) break;
+  }
+  document.getElementById("headerStreak").textContent = `Серия: ${streak} дн.`;
+
+  const dayNames = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+  let weekHtml = "";
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    const r = state.logs[todayStr(d)] || {};
+    const vals = Object.values(r);
+    const p = vals.filter(v => v.status === "plan").length;
+    const pct = vals.length ? Math.round((p / vals.length) * 100) : 0;
+    weekHtml += `<div class="w-col"><div class="w-track"><div class="w-fill" style="height:${pct}%;"></div></div><div class="w-lbl">${dayNames[d.getDay()]}</div></div>`;
+  }
+  document.getElementById("weekChart").innerHTML = weekHtml;
+
+  document.getElementById("preparedContainer").innerHTML = state.prepared.length ? state.prepared.map(p => {
+    const left = p.total - p.eaten;
+    return `<div class="item-row">
+      <div><div style="font-size:14px; font-weight:700;">${p.name}</div><div class="small">Приготовлено: ${p.total} · Осталось: <b style="color:${left<=1?"var(--amber)":"var(--green)"};">${left}</b></div></div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-green btn-sm" onclick="eatOnePortion(${p.id})" ${left===0?"disabled":""}>Съел одну порцию</button>
+        <button class="btn btn-dark btn-sm" onclick="deletePrepared(${p.id})">✕</button>
+      </div>
+    </div>`;
+  }).join("") : `<div class="small" style="margin-top:6px;">Нет записанных готовых блюд.</div>`;
+
+  document.getElementById("btnDays3").className = "btn btn-sm " + (state.menuDays === 3 ? "btn-green" : "btn-dark");
+  document.getElementById("btnDays4").className = "btn btn-sm " + (state.menuDays === 4 ? "btn-green" : "btn-dark");
+
+  let mHtml = "";
+  for (let d = 1; d <= state.menuDays; d++) {
+    mHtml += `<div style="font-size:13px; font-weight:700; color:var(--green); margin-top:10px;">День ${d}</div>`;
+    ["Завтрак", "Обед", "Ужин"].forEach(cat => {
+      const key = `d${d}_${cat}`;
+      const val = state.menuSlots[key] || "";
+      const catRecs = state.recipes.filter(r => r.cat === cat);
+      mHtml += `<div style="display:flex; align-items:center; gap:8px; margin-top:5px;">
+        <span style="font-size:13px; width:68px; color:var(--muted);">${cat}:</span>
+        <select onchange="assignMenuSlot('${key}', this.value)" style="margin:0; min-height:38px; padding:6px 10px; font-size:13px;">
+          <option value="">— Не выбрано —</option>
+          ${catRecs.map(r => `<option value="${r.id}" ${val==r.id?"selected":""}>${r.name}</option>`).join("")}
+        </select>
+      </div>`;
+    });
+  }
+  document.getElementById("menuDaysGrid").innerHTML = mHtml;
+
+  ["Завтрак", "Обед", "Ужин"].forEach(c => {
+    document.getElementById("rcat-" + c).classList.toggle("active", c === activeRecipeCat);
+  });
+  const filteredRecs = state.recipes.filter(r => r.cat === activeRecipeCat);
+  document.getElementById("recipesListContainer").innerHTML = filteredRecs.map(r => `<div class="item-row" style="cursor:pointer;" onclick="openRecipeCard(${r.id})">
+    <div><div style="font-size:14.5px; font-weight:700;">${r.name}</div><div class="small">⏱ ${r.time} · ${r.ings.length} ингредиентов (на 1 порц.)</div></div>
+    <span style="color:var(--green); font-weight:700;">→</span>
+  </div>`).join("") || `<div class="muted">В этой категории пока нет рецептов.</div>`;
+
+  const activeShopCount = state.shopItems.filter(x => !x.done).length;
+  document.getElementById("navShopBadge").textContent = activeShopCount;
+  const sortedShop = [...state.shopItems].sort((a, b) => a.done - b.done);
+  document.getElementById("shopItemsContainer").innerHTML = sortedShop.length ? sortedShop.map(i => `<div class="item-row">
+    <div style="flex:1; cursor:pointer; font-size:14px;" class="${i.done?"strike":""}" onclick="toggleShopDone(${i.id})">
+      ${i.done ? "☑" : "☐"} <b>${i.name}</b> ${i.qty ? `— ${i.qty} ${i.unit}` : ""} ${i.sosId ? `<span class="small" style="color:var(--amber);">(SOS)</span>` : ""}
+    </div>
+    <div style="display:flex; gap:5px;">
+      <button class="btn btn-dark btn-sm" onclick="editShopItem(${i.id})">✎</button>
+      <button class="btn btn-dark btn-sm" onclick="deleteShopItem(${i.id})">✕</button>
+    </div>
+  </div>`).join("") : `<div class="muted" style="padding:12px 0;">Список покупок пуст.</div>`;
+
+  document.getElementById("sosItemsContainer").innerHTML = state.sosItems.map(s => `<div class="item-row">
+    <div style="flex:1;">
+      <div style="font-size:14.5px; font-weight:700; ${s.out?"opacity:0.5;":""}">${s.name}</div>
+      ${s.out ? `<div class="small" style="color:var(--amber);">В списке покупок (вернётся после покупки)</div>` : ""}
+    </div>
+    <div style="display:flex; gap:5px;">
+      ${!s.out ? `<button class="btn btn-green btn-sm" onclick="markSosOut(${s.id})">Закончился</button>` : ""}
+      <button class="btn btn-dark btn-sm" onclick="editSosName(${s.id})">✎</button>
+      <button class="btn btn-dark btn-sm" onclick="deleteSosItem(${s.id})">✕</button>
+    </div>
+  </div>`).join("");
+}
+
+render();
+</script>
+</body>
+</html>
